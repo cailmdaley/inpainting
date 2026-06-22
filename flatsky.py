@@ -164,6 +164,9 @@ def get_lpf_hpf(flatskymapparams, lmin_lmax, filter_type = 0):
         Requested 2D Fourier filter.
     """
 
+    #accept a scalar cutoff for LPF/HPF as well as the [lmin, lmax] list documented above
+    lmin_lmax = np.atleast_1d(lmin_lmax)
+
     lx, ly = get_lxly(flatskymapparams)
     ell = np.sqrt(lx**2. + ly**2.)
     fft_filter = np.ones(ell.shape)
@@ -485,7 +488,9 @@ def make_gaussian_realisation(mapparams, el, cl, cl2 = None, cl12 = None, cltwod
         cltwod[np.isnan(cltwod)] = 0.
 
         gauss_reals = np.random.standard_normal([nx,ny])
-        SIM = np.fft.ifft2( np.copy( cltwod ) * np.fft.fft2( gauss_reals ) ).real
+        #assign to sim_map_arr (the name used by the beam/demean/return code below);
+        #the T-only branch previously wrote a local `SIM` that was never used -> UnboundLocalError
+        sim_map_arr = np.fft.ifft2( np.copy( cltwod ) * np.fft.fft2( gauss_reals ) ).real
 
     else: #for TE, etc. where two fields are correlated.
 

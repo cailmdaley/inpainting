@@ -8,11 +8,11 @@ import scipy.ndimage as ndimage
 #################################################################################
 #################################################################################
 
-def get_blsqinv(beamval, el, make_2d = 0, mapparams = None):
+def get_bl(beamval, el, make_2d = 0, mapparams = None):
 
     """
-    Get the inverse of the beam window function sqaured.
-   
+    Get the (Gaussian) beam window function Bl = exp(-0.5 l(l+1) sigma^2).
+
     Parameters
     ----------
     beamval: float
@@ -28,21 +28,21 @@ def get_blsqinv(beamval, el, make_2d = 0, mapparams = None):
 
     Returns
     -------
-    blsqinv: array.
-        1/Bl^2 either in 1d or 2D.
+    bl: array.
+        Beam window function Bl either in 1d or 2D.
     """
 
     fwhm_radians = np.radians(beamval/60.)
     sigma = fwhm_radians / np.sqrt(8. * np.log(2.))
     sigma2 = sigma ** 2
-    blsqinv = np.exp(-0.5 * el * (el+1) * sigma2)
+    bl = np.exp(-0.5 * el * (el+1) * sigma2)
 
     if make_2d:
         assert mapparams is not None
-        el = np.arange(len(blsqinv))
-        blsqinv = flatsky.cl_to_cl2d(el, blsqinv, mapparams) 
+        el = np.arange(len(bl))
+        bl = flatsky.cl_to_cl2d(el, bl, mapparams)
 
-    return blsqinv
+    return bl
 
 ################################################################################################################
 
@@ -87,7 +87,7 @@ def get_nl(noiseval_in_ukarcmin, el, beamval = None, elknee_t = -1, alpha_knee =
 
     nl = np.asarray( [nl[int(l)] for l in el] )
 
-    if use_beam_window: nl *= bl
+    if beamval is not None: nl *= bl  #beam-deconvolve the noise (bl here is 1/Bl^2)
 
     if elknee_t != -1.:
         nl = np.copy(nl) * (1. + (elknee_t * 1./el)**alpha_knee )

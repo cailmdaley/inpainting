@@ -29,7 +29,7 @@ def calccov(sim_mat, noofsims, npixels):
     """
 
     m = sim_mat.flatten().reshape(noofsims,npixels)
-    m = np.mat( m ).T
+    m = np.asmatrix( m ).T  #np.mat removed in NumPy 2.0; asmatrix keeps `*`=matmul
     mt = m.T
 
     #cov = (m * mt) / (noofsims)# - 1)
@@ -234,7 +234,7 @@ def get_covariance(ra_grid, dec_grid, mapparams, el, cl_dic, bl, nl_dic, noofsim
     #sigma_21 = t1t2_cov[npixels_t1:,:npixels_t1]
 
     print('\n\t\t\tinvert sigma_22 matrix (%s,%s) now' %(sigma_22.shape[0], sigma_22.shape[1]))
-    sigma_22_inv = sc.linalg.pinv2(sigma_22)
+    sigma_22_inv = sc.linalg.pinv(sigma_22)  #pinv2 removed in SciPy >= 1.8; pinv is the successor
     sigma_dic = {}
     ##sigma_dic['sigma_11'] = sigma_11
     #sigma_dic['sigma_11_inv'] = sigma_11_inv
@@ -331,7 +331,7 @@ def inpainting(map_dic_to_inpaint, ra_grid, dec_grid, mapparams, el, cl_dic, bl,
     #get covariance
     if sigma_dic is None:
         #get covariance for inpainting
-        sigma_dic = get_covariance(ra_grid, dec_grid, mapparams, el, cl_dic, bl, nl_dic, noofsims, mask_radius_inner, mask_radius_outer, low_pass_cutoff=low_pass_cutoff, cltwod=cltwod, tf=tf, nltwod=nltwod, maxel_for_grad_filter=maxel_for_grad_filter)
+        sigma_dic = get_covariance(ra_grid, dec_grid, mapparams, el, cl_dic, bl, nl_dic, noofsims, mask_radius_inner, mask_radius_outer, low_pass_cutoff=low_pass_cutoff, maxel_for_grad_filter=maxel_for_grad_filter)
     sigma_12 = sigma_dic['sigma_12']
     sigma_22_inv = sigma_dic['sigma_22_inv']
 
